@@ -129,3 +129,12 @@ test("historical event dates use Europe/Lisbon day and do not default payment ti
   assert.notEqual(initialPaymentPaidAt("2026-10-02", now), "");
   assert.notEqual(initialPaymentPaidAt("2026-10-03", now), "");
 });
+
+test("a free venue event is not pending or paid, with no payment movement", () => {
+  const summary = {
+    totalPrice: 0, received: 0, remainingBalance: 0, historicalOverpayment: 0,
+    paymentStatus: "unpaid" as const, expectedDeposit: 0, depositReceived: 0, depositRemaining: 0,
+  };
+  assert.equal(paymentSummaryLabel(summary, [], "venue_events"), "Sem valor a pagar");
+  assert.equal(paymentSummaryLabel(summary, [], "external_events"), "Pago");
+});

@@ -58,10 +58,20 @@ export function paymentTypeLabel(payment: Pick<EventPayment, "paymentType">) {
   return "Pagamento";
 }
 
+export const NO_AMOUNT_DUE_LABEL = "Sem valor a pagar";
+
+export function isFreeVenuePayment(totalPrice: number, received: number, expectedDeposit?: number | null) {
+  return totalPrice === 0 && received === 0 && (expectedDeposit ?? 0) === 0;
+}
+
 export function paymentSummaryLabel(
   summary: EventPaymentSummary,
   payments: Array<Pick<EventPayment, "paymentType">>,
+  module?: "venue_events" | "external_events",
 ) {
+  if (module === "venue_events" && isFreeVenuePayment(summary.totalPrice, summary.received, summary.expectedDeposit)) {
+    return NO_AMOUNT_DUE_LABEL;
+  }
   if (summary.paymentStatus === "paid" || summary.remainingBalance <= 0) return "Pago";
 
   if (summary.received <= 0) {

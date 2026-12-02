@@ -25,6 +25,7 @@ import { OperationalChecklist } from "@/components/operational-checklist";
 import { VenueEventModal } from "@/components/venue-event-modal";
 import { EventPaymentsPanel } from "@/components/event-payments-panel";
 import { VenueQuickMarkPaidDialog } from "@/components/venue-quick-mark-paid-dialog";
+import { isFreeVenuePayment, NO_AMOUNT_DUE_LABEL } from "@/lib/event-payment-ui";
 import { useToast } from "@/hooks/use-toast";
 import { buildTemplatedWhatsAppUrl, formatAmount } from "@/lib/whatsapp-templates";
 import {
@@ -290,7 +291,7 @@ function VenueEventRow({
           <div className="mt-2 flex flex-wrap items-center gap-1.5">
             <h3 className="mr-0.5 min-w-0 break-words font-bold leading-snug text-foreground">{event.customerName}</h3>
             {event.nif?.trim() ? <Badge className="rounded-md bg-amber-100 text-amber-900 hover:bg-amber-100">FATURA!</Badge> : null}
-            <PaymentBadge status={event.paymentStatus} />
+            <PaymentBadge event={event} />
             <StatusBadge status={event.status} ended={hasVenueEventEnded(event)} />
           </div>
 
@@ -342,7 +343,7 @@ function VenueEventRow({
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-bold text-foreground">{event.customerName}</h3>
             {event.nif?.trim() ? <Badge className="rounded-md bg-amber-100 text-amber-900 hover:bg-amber-100">FATURA!</Badge> : null}
-            <PaymentBadge status={event.paymentStatus} />
+            <PaymentBadge event={event} />
             <StatusBadge status={event.status} ended={hasVenueEventEnded(event)} />
           </div>
           <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
@@ -649,7 +650,11 @@ function matchesVenueEventSearch(event: VenueEvent, normalizedQuery: string) {
   });
 }
 
-function PaymentBadge({ status }: { status: VenueEvent["paymentStatus"] }) {
+function PaymentBadge({ event }: { event: VenueEvent }) {
+  if (isFreeVenuePayment(event.totalPrice, event.amountPaid, event.expectedReservationDepositAmount)) {
+    return <Badge variant="secondary" className="rounded-md">{NO_AMOUNT_DUE_LABEL}</Badge>;
+  }
+  const status = event.paymentStatus;
   if (status === "paid") return <Badge className="rounded-md bg-emerald-100 text-emerald-800 hover:bg-emerald-100">Pago</Badge>;
   if (status === "partial") return <Badge className="rounded-md bg-amber-100 text-amber-800 hover:bg-amber-100">Parcial</Badge>;
   return <Badge className="rounded-md bg-rose-100 text-rose-800 hover:bg-rose-100">Pendente</Badge>;

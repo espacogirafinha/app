@@ -21,6 +21,7 @@ import {
   collectionDefaultAmount,
   formatEuro,
   paymentMethodLabel,
+  NO_AMOUNT_DUE_LABEL,
   paymentSummaryLabel,
   paymentTypeLabel,
   initialPaymentPaidAt,
@@ -259,6 +260,8 @@ export function EventPaymentsPanel({
     );
   }
 
+  const summaryLabel = paymentSummaryLabel(summary, payments, module);
+
   return (
     <>
       <section className="mt-4 rounded-xl border border-border bg-background p-3 md:p-4">
@@ -266,7 +269,7 @@ export function EventPaymentsPanel({
           <div>
             <p className="font-semibold text-foreground">Pagamentos</p>
             <p className="mt-1 text-sm font-medium text-muted-foreground">
-              {paymentSummaryLabel(summary, payments)}
+              {summaryLabel}
             </p>
           </div>
 
@@ -281,7 +284,7 @@ export function EventPaymentsPanel({
                 Cobrar {formatEuro(summary.remainingBalance)}
               </Button>
             </div>
-          ) : (
+          ) : summaryLabel === NO_AMOUNT_DUE_LABEL ? null : (
             <Badge className="w-fit rounded-md bg-emerald-100 text-emerald-800 hover:bg-emerald-100">Pago</Badge>
           )}
         </div>
