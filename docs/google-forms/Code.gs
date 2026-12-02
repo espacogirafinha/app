@@ -40,6 +40,11 @@ function onGirafinhaFormSubmit(e) {
     fields[key]=String(cells[column-1]||'');
   });
   fields.time=fields.time||fields.oldTime; // X new; J historical fallback.
+  if (fields.time.trim().toLowerCase() === 'outro horário acordado') {
+    const manualColumn = headers.findIndex(title => String(title).trim() === 'Horário acordado (início e fim)');
+    const manualTime = manualColumn < 0 ? '' : String(cells[manualColumn] || '').trim();
+    if (manualTime) fields.time = manualTime;
+  }
   // The row number can change after sorting; use the submission timestamp and
   // captured answers instead. Editing an answer later requires manual review.
   const identity=JSON.stringify({submittedAt:submitted.toISOString(),fields});

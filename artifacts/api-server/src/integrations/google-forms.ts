@@ -118,6 +118,10 @@ export function normalizePack(
       )[match[1].toLowerCase() as "essencial" | "completo" | "premium"]
     : null;
 }
+function isMorningPack(name: string): boolean {
+  return /\bmanhas?\b/i.test(name.normalize("NFD").replace(/[\u0300-\u036f]/g, ""));
+}
+
 export function normalizeImageAuthorization(v: unknown): string | null {
   const s = value(v)
     .normalize("NFD")
@@ -285,12 +289,16 @@ export function planImport(
       extras: [],
       deposit: null,
     };
+  const isMorning = n.startTime < "12:00";
   const matchingPacks = packs.filter(
-    (pack) => pack.isActive && normalizePack(pack.name) === n.packName,
+    (pack) =>
+      pack.isActive &&
+      normalizePack(pack.name) === n.packName &&
+      (n.packName !== "Essencial" || isMorningPack(pack.name) === isMorning),
   );
-  const packBasePrice =
-    matchingPacks.length === 1 ? parseMoney(matchingPacks[0].basePrice) : null;
-  if (packBasePrice === null || packBasePrice <= 0)
+  const pack = matchingPacks.length === 1 ? matchingPacks[0] : null;
+  const packBasePrice = pack ? parseMoney(pack.basePrice) : null;
+  if (!pack || packBasePrice === null || packBasePrice <= 0)
     return {
       status: "needs_review" as const,
       reasons: ["pack price unavailable"],
@@ -385,7 +393,7 @@ export function planImport(
     eventDate: n.eventDate,
     startTime: n.startTime,
     endTime: n.endTime,
-    packName: n.packName,
+    packName: n.packName === "Essencial" ? pack.name : n.packName,
     totalPrice: total,
     expectedReservationDepositAmount,
     reservationDepositPolicy: deposit ? ("frozen_after_payment" as const) : ("auto_20" as const),

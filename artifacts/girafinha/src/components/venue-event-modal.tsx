@@ -80,6 +80,11 @@ const PACK_PRICES: Record<string, number> = {
   "Pack Personalizado": 0,
 };
 
+const essentialPackLabels: Record<string, string> = {
+  "pack essencial manhã": "Pack Essencial Manhã",
+  "pack essencial": "Pack Essencial Tarde",
+};
+
 type PackOption = {
   name: string;
   basePrice: number;
@@ -444,7 +449,7 @@ export function VenueEventModal({
                       form.packName === pack.name ? "border-primary bg-primary/10" : "border-border bg-background hover:bg-muted/40"
                     }`}
                   >
-                    <span className="block font-semibold">{pack.name}</span>
+                    <span className="block font-semibold">{essentialPackLabels[pack.name.trim().toLowerCase()] ?? pack.name}</span>
                     <span className="text-sm text-muted-foreground">{pack.basePrice.toFixed(2)} €</span>
                   </button>
                 ))}

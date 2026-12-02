@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createHmac, createHash } from "node:crypto";
 import vm from "node:vm";
 
-function simulatedSubmissions() {
+function simulatedSubmissions({ time = "16:00h às 19:00h", manualTime } = {}) {
   const sent = [];
   const requests = [];
   const context = {
@@ -52,14 +52,18 @@ function simulatedSubmissions() {
   cells[8] = "27/03/2027";
   cells[9] = "10h às 13h";
   cells[10] = "Pack Completo";
-  cells[23] = "16:00h às 19:00h";
+  cells[23] = time;
   cells[24] = "Animação com mascote";
+  if (manualTime !== undefined) {
+    headers.push("Horário acordado (início e fim)");
+    cells.push(manualTime);
+  }
   const sheet = {
     getName: () => "Respostas do Formulário 1",
     getParent: () => ({
       getId: () => "1NfrBGvwW-E9ncHnvhlMDgl_qbTiMraJD8N2Un9mIwe0",
     }),
-    getLastColumn: () => 26,
+    getLastColumn: () => headers.length,
     getSheetId: () => 1206505899,
     getRange: (row) => ({
       getDisplayValues: () => [row === 1 ? headers : cells],
@@ -94,4 +98,11 @@ test("webhook signature includes timestamp and raw payload", () => {
     .update(request.payload)
     .digest("hex");
   assert.equal(request.headers["x-girafinha-signature"], expected);
+});
+
+test("agreed schedule uses the manual answer and never falls back to the old slot", () => {
+  const time = "Outro horário acordado";
+  assert.equal(simulatedSubmissions({ time, manualTime: "14h30 às 17h00" }).sent[0].fields.time, "14h30 às 17h00");
+  assert.equal(simulatedSubmissions({ time, manualTime: "" }).sent[0].fields.time, time);
+  assert.equal(simulatedSubmissions({ manualTime: "14h30 às 17h00" }).sent[0].fields.time, "16:00h às 19:00h");
 });

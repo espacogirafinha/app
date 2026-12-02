@@ -128,6 +128,27 @@ const packs = [
   { id: "pack-p", name: "Premium", basePrice: "550.00", isActive: true },
 ];
 
+test("Essencial uses the catalog variant for the submitted schedule", () => {
+  const catalog = [
+    { id: "morning", name: "Pack essencial manhã", basePrice: "200.00", isActive: true },
+    { id: "afternoon", name: "Pack essencial", basePrice: "250.00", isActive: true },
+  ];
+  const schedules = [
+    ["10:00h às 12:30h", "Pack essencial manhã", 200],
+    ["14:00h às 16:30h", "Pack essencial", 250],
+    ["17:30h às 20:00h", "Pack essencial", 250],
+    ["14h30 às 17h", "Pack essencial", 250],
+  ] as const;
+  for (const [time, name, price] of schedules) {
+    const submission = { ...base, fields: { ...base.fields, pack: "Pack Essencial (2:30h)", time } };
+    const result = planImport(submission, [], catalog);
+    assert.equal(result.event?.packName, name);
+    assert.equal(result.event?.totalPrice, price);
+  }
+  const morning = { ...base, fields: { ...base.fields, pack: "Pack Essencial (2:30h)", time: "10:00h às 12:30h" } };
+  assert.equal(planImport(morning, [], [catalog[1]]).event, null);
+});
+
 test("unknown pack never yields zero/zero paid", () => {
   const result = planImport(
     { ...base, fields: { ...base.fields, pack: "Desconhecido" } },
